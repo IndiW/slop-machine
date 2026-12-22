@@ -24,14 +24,23 @@
     <main id="app" class="app-shell">
       <canvas id="scene-canvas" aria-label="Interactive 3D Slop Machine"></canvas>
 
-      <!-- Top Minimal Header -->
+      <!-- Minimal Corner Chrome -->
       <header class="top-bar">
         <div class="brand-lockup">
           <h1 class="brand-title">SLOP MACHINE</h1>
-          <p class="brand-sub">Idea Dispenser &middot; 100% Local</p>
+          <p class="brand-sub">100% Local &middot; Zero Tokens</p>
         </div>
 
         <nav class="top-controls" aria-label="Machine controls">
+          <button
+            id="btn-clear-holds"
+            class="icon-btn icon-btn-amber hidden"
+            type="button"
+            aria-label="Release all held reels"
+          >
+            <span class="btn-label">Clear Holds</span>
+          </button>
+
           <button
             id="btn-sound"
             class="icon-btn"
@@ -71,77 +80,73 @@
         </nav>
       </header>
 
-      <!-- 3D-Projected Floating Lever Pull Cue -->
-      <div id="lever-cue" class="lever-cue" role="status" aria-live="polite">
-        <div class="lever-cue-row">
-          <span class="lever-cue-pointer" aria-hidden="true">&larr;</span>
-          <span id="lever-cue-text" class="lever-cue-text">Pull lever down</span>
-          <span class="lever-cue-arrow" aria-hidden="true">&darr;</span>
-        </div>
-        <div id="lever-tension-track" class="lever-tension-track hidden">
-          <div id="lever-tension-fill" class="lever-tension-fill"></div>
+      <!-- Vintage Casino Neon Sign Above Machine Pointing Down -->
+      <div id="casino-neon-cta" class="casino-neon-cta" role="status" aria-live="polite">
+        <div class="neon-housing">
+          <span class="neon-text">PULL THE LEVER</span>
+          <div class="neon-chevrons" aria-hidden="true">
+            <svg class="neon-chev chev-1" width="16" height="10" viewBox="0 0 16 10" fill="none">
+              <path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="neon-chev chev-2" width="16" height="10" viewBox="0 0 16 10" fill="none">
+              <path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="neon-chev chev-3" width="16" height="10" viewBox="0 0 16 10" fill="none">
+              <path d="M2 2L8 8L14 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
         </div>
       </div>
 
       <!-- Subtle Toast Notification -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      <!-- Bottom Dock: Clean Instruction First, Then Generated Idea After First Pull -->
-      <section id="result-dock" class="result-dock mode-intro" aria-label="Machine instructions and generated idea">
-        <!-- First-Load Instruction State (No default prompt / no copy buttons) -->
-        <div id="intro-prompt" class="intro-prompt">
-          <span class="intro-step-tag">READY</span>
-          <p class="intro-copy">
-            Grab the crimson lever on the right and pull it down to roll a website idea — some genuinely useful, some gloriously stupid.
-          </p>
-          <span class="intro-kbd-hint">or press <kbd>Space</kbd></span>
-        </div>
-
-        <!-- Spinning State Indicator -->
-        <div id="spinning-status" class="spinning-status hidden" aria-live="polite">
-          <span class="intro-step-tag">SPINNING</span>
-          <p class="intro-copy">Rolling format, real-world friction, and curveball twist&hellip;</p>
-        </div>
-
-        <!-- Generated Idea State (Shown only after first lever pull lands) -->
-        <div id="idea-panel" class="idea-panel hidden">
-          <div class="result-main">
-            <div class="result-eyebrow-row">
-              <div class="eyebrow-left">
-                <span id="spin-serial" class="spin-serial">ROLL #001</span>
-                <span id="verdict-badge" class="verdict-badge">ACTUALLY USEFUL</span>
-              </div>
-              <span class="hold-tip">Click HOLD buttons on deck to lock individual reels</span>
-            </div>
-
-            <div class="idea-headline-row">
-              <h2 id="concept-name" class="concept-name"></h2>
-              <div id="idea-readout" class="idea-readout" aria-live="polite">
-                <span id="word-0" class="idea-word"></span>
-                <span class="idea-sep" aria-hidden="true">&middot;</span>
-                <span id="word-1" class="idea-word idea-word-mid"></span>
-                <span class="idea-sep" aria-hidden="true">&middot;</span>
-                <span id="word-2" class="idea-word"></span>
-              </div>
-            </div>
-
-            <p id="idea-pitch" class="idea-pitch"></p>
-            <p id="idea-hook" class="idea-hook"></p>
+      <!-- Full-Screen Idea Reveal Modal (Reject or Copy Build Prompt) -->
+      <div
+        id="idea-modal"
+        class="idea-modal hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="concept-name"
+      >
+        <div class="modal-inner">
+          <div class="modal-meta">
+            <span id="spin-serial" class="spin-serial">ROLL #001</span>
+            <span class="meta-dot" aria-hidden="true">&middot;</span>
+            <span id="verdict-badge" class="verdict-badge">ACTUALLY USEFUL</span>
           </div>
 
-          <div class="result-actions">
-            <button id="btn-copy-idea" class="action-btn action-btn-secondary" type="button">
-              Copy Idea
+          <div class="modal-dials" aria-label="Rolled dials">
+            <div class="dial-chip">
+              <span class="dial-chip-label">FORMAT</span>
+              <span id="word-0" class="dial-chip-word"></span>
+            </div>
+            <span class="dial-dash" aria-hidden="true">&mdash;</span>
+            <div class="dial-chip">
+              <span class="dial-chip-label">DOMAIN</span>
+              <span id="word-1" class="dial-chip-word"></span>
+            </div>
+            <span class="dial-dash" aria-hidden="true">&mdash;</span>
+            <div class="dial-chip">
+              <span class="dial-chip-label">TWIST</span>
+              <span id="word-2" class="dial-chip-word"></span>
+            </div>
+          </div>
+
+          <h2 id="concept-name" class="modal-title"></h2>
+          <p id="idea-pitch" class="modal-pitch"></p>
+          <p id="idea-twist" class="modal-twist"></p>
+
+          <div class="modal-actions">
+            <button id="btn-reject" class="modal-btn modal-btn-reject" type="button">
+              Reject
             </button>
-            <button id="btn-copy-prompt" class="action-btn action-btn-primary" type="button">
+            <button id="btn-copy-prompt" class="modal-btn modal-btn-copy" type="button">
               Copy Build Prompt
             </button>
-            <button id="btn-clear-holds" class="action-btn action-btn-ghost hidden" type="button">
-              Clear Holds
-            </button>
           </div>
         </div>
-      </section>
+      </div>
 
       <!-- Slide-Out Spin History Drawer -->
       <aside id="history-drawer" class="history-drawer" aria-label="Previously rolled ideas" aria-hidden="true">

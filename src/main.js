@@ -7,7 +7,6 @@ import {
   REEL_3_TWISTS,
   pickRandomFrom,
   synthesizeIdea,
-  buildIdeaTitle,
   buildAgentPrompt,
 } from './data/prompts.js';
 import { SoundEngine } from './audio/soundEngine.js';
@@ -62,7 +61,7 @@ const scene = new THREE.Scene();
 scene.environment = createStudioEnvironment(renderer);
 scene.fog = new THREE.FogExp2(0x0c0807, 0.036);
 
-// Seated close-up POV lens (~48mm feel) looking squarely into the reel window + lever
+// Seated close-up POV lens looking right into the reels + glowing lever
 const camera = new THREE.PerspectiveCamera(
   38,
   window.innerWidth / window.innerHeight,
@@ -70,7 +69,6 @@ const camera = new THREE.PerspectiveCamera(
   60
 );
 
-// Dramatic casino-studio lighting rig
 const ambientLight = new THREE.AmbientLight(0xffe7cc, 0.34);
 scene.add(ambientLight);
 
@@ -88,7 +86,6 @@ const rimLightLeft = new THREE.DirectionalLight(0xa6c7f0, 1.25);
 rimLightLeft.position.set(-6.0, 3.6, 2.5);
 scene.add(rimLightLeft);
 
-// Warm spotlight highlighting the physical crimson lever within arm's reach
 const leverAccentLight = new THREE.PointLight(0xffb866, 11.5, 11, 1.5);
 leverAccentLight.position.set(4.1, 1.6, 2.8);
 scene.add(leverAccentLight);
@@ -97,7 +94,6 @@ const fillLight = new THREE.PointLight(0xffd7a3, 4.0, 10, 1.8);
 fillLight.position.set(-1.2, -1.0, 4.4);
 scene.add(fillLight);
 
-// Build the realistic 3D Slot Machine
 const machine = buildSlotMachine(initialReelSlots);
 scene.add(machine.root);
 
@@ -107,14 +103,8 @@ scene.add(machine.root);
 const sound = new SoundEngine();
 
 const ui = {
-  leverCue: document.getElementById('lever-cue'),
-  leverCueText: document.getElementById('lever-cue-text'),
-  tensionTrack: document.getElementById('lever-tension-track'),
-  tensionFill: document.getElementById('lever-tension-fill'),
-  resultDock: document.getElementById('result-dock'),
-  introPrompt: document.getElementById('intro-prompt'),
-  spinningStatus: document.getElementById('spinning-status'),
-  ideaPanel: document.getElementById('idea-panel'),
+  neonCta: document.getElementById('casino-neon-cta'),
+  ideaModal: document.getElementById('idea-modal'),
   spinSerial: document.getElementById('spin-serial'),
   verdictBadge: document.getElementById('verdict-badge'),
   conceptName: document.getElementById('concept-name'),
@@ -124,8 +114,8 @@ const ui = {
     document.getElementById('word-2'),
   ],
   ideaPitch: document.getElementById('idea-pitch'),
-  ideaHook: document.getElementById('idea-hook'),
-  btnCopyIdea: document.getElementById('btn-copy-idea'),
+  ideaTwist: document.getElementById('idea-twist'),
+  btnReject: document.getElementById('btn-reject'),
   btnCopyPrompt: document.getElementById('btn-copy-prompt'),
   btnClearHolds: document.getElementById('btn-clear-holds'),
   btnSound: document.getElementById('btn-sound'),
@@ -140,6 +130,8 @@ const ui = {
 };
 
 let hasSpun = false;
+let modalOpen = false;
+let modalRevealTimer = null;
 let currentCombo = null;
 let currentIdea = null;
 let spinCount = 0;
@@ -156,7 +148,7 @@ function showToast(message) {
 }
 
 // ============================================================================
-// 4. LEVER PHYSICS & SPIN STATE
+// 4. LEVER PHYSICS & 2-PHASE SUSPENSEFUL STAGGERED REEL SPIN
 // ============================================================================
 const LEVER_MAX_ANGLE = 2.02;
 const LEVER_TRIGGER_ANGLE = 1.4;
@@ -171,11 +163,8 @@ const lever = {
   dragStartAngle: 0,
   latchedThisPull: false,
   lastDetentIndex: -1,
-  hasEverPulled: false,
-  earlyReleaseHintUntil: 0,
 };
 
-// Subtle physical cabinet & seated-POV recoil on latch & reel lock-ins
 const cabinetRecoil = {
   pitch: 0,
   vel: 0,
@@ -185,28 +174,59 @@ let marqueeMode = 'idle';
 let marqueeWinUntil = 0;
 
 let isSpinning = false;
+const CRUISE_OMEGA = 22.0; // rad/s fast continuous spin while waiting for turn to stop
+const RAMP_UP_TIME = 0.18; // seconds to accelerate to cruise
+const BRAKE_TIME = 0.85;   // seconds to decelerate & lock cleanly into target slot
+
 const reelStates = machine.reels.map((r) => ({
   spinning: false,
   startAngle: r.angle,
-  targetAngle: r.angle,
+  cruiseEndAngle: r.angle,
+  brakeDist: 0,
+  cruiseDuration: 1.2,
+  totalDuration: 2.05,
   targetSlot: r.currentSlot,
   elapsed: 0,
-  duration: 1.5,
   lastTickIndex: Math.floor(r.angle / ((Math.PI * 2) / NUM_SLOTS)),
   stoppedSoundPlayed: false,
 }));
 
-function easeReelStop(t) {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  const c1 = 0.62;
-  const c3 = c1 + 1;
-  const u = t - 1;
-  return 1 + c3 * u * u * u + c1 * u * u;
+// Evaluate 2-phase C1-continuous reel angle:
+// Phase 1 (0 .. cruiseDuration): lively constant-speed spin so remaining reels visibly whirl
+// Phase 2 (cruiseDuration .. totalDuration): smooth Hermite brake + subtle 3-deg detent snap
+function evaluateReelAngle(st, elapsed) {
+  const t = Math.min(elapsed, st.totalDuration);
+
+  if (t <= st.cruiseDuration) {
+    if (t <= RAMP_UP_TIME) {
+      // Smooth quadratic velocity ramp 0 -> CRUISE_OMEGA
+      const dist = 0.5 * (CRUISE_OMEGA / RAMP_UP_TIME) * t * t;
+      return st.startAngle + dist;
+    }
+    const rampDist = 0.5 * CRUISE_OMEGA * RAMP_UP_TIME;
+    return st.startAngle + rampDist + CRUISE_OMEGA * (t - RAMP_UP_TIME);
+  }
+
+  // Phase 2: Cubic Hermite from (0, slope = m0) to (D, slope = 0)
+  const u = Math.min(1, (t - st.cruiseDuration) / BRAKE_TIME);
+  const m0 = CRUISE_OMEGA * BRAKE_TIME;
+  const D = st.brakeDist;
+
+  const h10 = u * u * u - 2 * u * u + u;
+  const h01 = -2 * u * u * u + 3 * u * u;
+  let offset = h10 * m0 + h01 * D;
+
+  // Tiny mechanical detent overshoot (~3 deg) in final 26% that snaps cleanly back to 0
+  if (u > 0.74) {
+    const v = (u - 0.74) / 0.26;
+    offset += Math.sin(v * Math.PI) * 0.052;
+  }
+
+  return st.cruiseEndAngle + offset;
 }
 
 function startSpin() {
-  if (isSpinning) return;
+  if (isSpinning || modalOpen) return;
 
   const unlockedIndices = machine.reels
     .filter((r) => !r.held)
@@ -218,22 +238,16 @@ function startSpin() {
     return;
   }
 
+  clearTimeout(modalRevealTimer);
   isSpinning = true;
   marqueeMode = 'spinning';
-  ui.resultDock.classList.remove('landed');
-
-  if (!hasSpun) {
-    ui.introPrompt.classList.add('hidden');
-    ui.spinningStatus.classList.remove('hidden');
-  } else {
-    ui.resultDock.classList.add('spinning');
-  }
+  ui.neonCta.classList.add('dimmed');
 
   cabinetRecoil.vel = -0.72;
 
   const twoPi = Math.PI * 2;
-  const staggerDurations = [1.15, 1.7, 2.3];
-  const baseRevolutions = [3, 4, 6];
+  // Clear ~1.2s suspenseful gaps between Reel 1 -> Reel 2 -> Reel 3 locking in!
+  const stopTimes = [2.1, 3.3, 4.55];
 
   let activeOrder = 0;
   for (let i = 0; i < 3; i++) {
@@ -249,7 +263,7 @@ function startSpin() {
     const exclude = new Set([currentItem.label]);
     const targetItem = pickRandomFrom(POOLS[i], exclude);
 
-    // Swap target & neighboring back-side faces cleanly out of view
+    // Swap target & hidden back-side neighbors
     const targetSlot = (reel.currentSlot + 6) % NUM_SLOTS;
     reel.slots[targetSlot] = targetItem;
     exclude.add(targetItem.label);
@@ -263,7 +277,6 @@ function startSpin() {
       }
     }
 
-    // Also replace any remaining initial PULL/THE/LEVER placeholder on back slots once spinning
     for (let s = 0; s < NUM_SLOTS; s++) {
       if (s !== reel.currentSlot && reel.slots[s].isPlaceholder) {
         const fresh = pickRandomFrom(POOLS[i], exclude);
@@ -278,17 +291,30 @@ function startSpin() {
     reel.angle = currentNorm;
     reel.group.rotation.x = currentNorm;
 
-    const desiredNorm = getSlotAngle(targetSlot);
-    let forwardDelta = desiredNorm - currentNorm;
-    if (forwardDelta <= 0.001) forwardDelta += twoPi;
+    const totalDuration = stopTimes[activeOrder];
+    const cruiseDuration = totalDuration - BRAKE_TIME;
+    const cruiseDist = CRUISE_OMEGA * (cruiseDuration - 0.5 * RAMP_UP_TIME);
+    const cruiseEndAngle = currentNorm + cruiseDist;
 
-    const revs = baseRevolutions[activeOrder] + Math.floor(Math.random() * 2);
+    // Choose exact brake distance >= 0.45 * m0 (monotonically smooth deceleration) landing squarely on targetSlot
+    const minBrakeDist = 0.48 * CRUISE_OMEGA * BRAKE_TIME;
+    const desiredNorm = getSlotAngle(targetSlot);
+    const cruiseEndNorm = ((cruiseEndAngle % twoPi) + twoPi) % twoPi;
+    let delta = desiredNorm - cruiseEndNorm;
+    if (delta < 0) delta += twoPi;
+    let brakeDist = delta;
+    while (brakeDist < minBrakeDist) {
+      brakeDist += twoPi;
+    }
+
     st.spinning = true;
     st.startAngle = currentNorm;
-    st.targetAngle = currentNorm + revs * twoPi + forwardDelta;
+    st.cruiseEndAngle = cruiseEndAngle;
+    st.brakeDist = brakeDist;
+    st.cruiseDuration = cruiseDuration;
+    st.totalDuration = totalDuration;
     st.targetSlot = targetSlot;
     st.elapsed = 0;
-    st.duration = staggerDurations[activeOrder];
     st.lastTickIndex = Math.floor(currentNorm / (twoPi / NUM_SLOTS));
     st.stoppedSoundPlayed = false;
     activeOrder++;
@@ -299,15 +325,18 @@ function finishSpin() {
   isSpinning = false;
   hasSpun = true;
   marqueeMode = 'win';
-  marqueeWinUntil = performance.now() + 2400;
+  marqueeWinUntil = performance.now() + 2600;
 
-  // Clean out slot 0 placeholder permanently on all reels now that it's rotated away
+  // Permanently clear initial PULL / THE / LEVER faces on hidden slots
   for (let i = 0; i < 3; i++) {
     const reel = machine.reels[i];
     let dirty = false;
     for (let s = 0; s < NUM_SLOTS; s++) {
       if (s !== reel.currentSlot && reel.slots[s].isPlaceholder) {
-        reel.slots[s] = pickRandomFrom(POOLS[i], new Set([reel.slots[reel.currentSlot].label]));
+        reel.slots[s] = pickRandomFrom(
+          POOLS[i],
+          new Set([reel.slots[reel.currentSlot].label])
+        );
         dirty = true;
       }
     }
@@ -325,34 +354,44 @@ function finishSpin() {
   });
   if (history.length > 40) history.pop();
 
-  updateResultUI();
+  ui.btnHistory.classList.remove('hidden');
+  ui.historyCount.textContent = String(history.length);
   renderHistory();
   sound.playResultChime();
+
+  // Brief beat so player reads the 3 locked reels behind the glass before full-screen reveal
+  modalRevealTimer = setTimeout(() => {
+    openIdeaModal();
+  }, 680);
 }
 
-function updateResultUI() {
-  ui.resultDock.classList.remove('mode-intro', 'spinning');
-  ui.introPrompt.classList.add('hidden');
-  ui.spinningStatus.classList.add('hidden');
-  ui.ideaPanel.classList.remove('hidden');
-
-  ui.resultDock.classList.remove('landed');
-  void ui.resultDock.offsetWidth;
-  ui.resultDock.classList.add('landed');
+function openIdeaModal() {
+  if (!currentIdea || !currentCombo) return;
+  modalOpen = true;
+  ui.neonCta.classList.add('dimmed');
 
   ui.spinSerial.textContent = `ROLL #${String(spinCount).padStart(3, '0')}`;
   ui.verdictBadge.textContent = currentIdea.verdict.label;
   ui.verdictBadge.className = `verdict-badge tier-${currentIdea.verdict.tier}`;
 
-  ui.conceptName.textContent = currentIdea.conceptName;
   ui.wordEls[0].textContent = currentCombo[0].label;
   ui.wordEls[1].textContent = currentCombo[1].label;
   ui.wordEls[2].textContent = currentCombo[2].label;
-  ui.ideaPitch.textContent = currentIdea.pitch;
-  ui.ideaHook.textContent = currentIdea.hook;
 
-  ui.btnHistory.classList.remove('hidden');
-  ui.historyCount.textContent = String(history.length);
+  ui.conceptName.textContent = currentIdea.conceptName;
+  ui.ideaPitch.textContent = currentIdea.pitch;
+  ui.ideaTwist.textContent = `Rule: ${currentIdea.twist}`;
+  ui.btnCopyPrompt.textContent = 'Copy Build Prompt';
+
+  ui.ideaModal.classList.remove('hidden');
+}
+
+function closeIdeaModal() {
+  if (!modalOpen) return;
+  modalOpen = false;
+  ui.ideaModal.classList.add('hidden');
+  ui.neonCta.classList.remove('dimmed');
+  sound.playHoldButton(false);
 }
 
 function updateClearHoldsVisibility() {
@@ -405,7 +444,7 @@ async function copyText(text, successMsg) {
 }
 
 // ============================================================================
-// 5. RAYCASTING: LEVER DRAG & PHYSICAL HOLD BUTTONS ONLY (NO CAMERA ORBIT!)
+// 5. RAYCASTING: LEVER DRAG & PHYSICAL HOLD BUTTONS (LOCKED SEATED POV)
 // ============================================================================
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
@@ -428,6 +467,7 @@ function hitTestInteractive(clientX, clientY) {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (modalOpen) return;
   if (e.button !== 0 && e.pointerType === 'mouse') return;
   sound.ensureContext();
 
@@ -450,11 +490,11 @@ canvas.addEventListener('pointerdown', (e) => {
 
   if (hit && hit.interactive === 'hold') {
     if (!hasSpun) {
-      showToast('Pull the lever first to roll your opening idea');
+      showToast('Pull the lever first');
       return;
     }
     if (isSpinning) {
-      showToast('Wait for reels to settle before locking');
+      showToast('Wait for reels to stop');
       return;
     }
     const idx = hit.reelIndex;
@@ -467,6 +507,8 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  if (modalOpen) return;
+
   if (lever.isDragging && e.pointerId === lever.pointerId) {
     const dy = e.clientY - lever.dragStartY;
     const pullPixels = Math.max(130, Math.min(250, window.innerHeight * 0.28));
@@ -484,7 +526,6 @@ canvas.addEventListener('pointermove', (e) => {
 
     if (!lever.latchedThisPull && lever.angle >= LEVER_TRIGGER_ANGLE) {
       lever.latchedThisPull = true;
-      lever.hasEverPulled = true;
       sound.playLatchRelease();
       startSpin();
       setTimeout(() => {
@@ -522,8 +563,8 @@ function endLeverDrag() {
   lever.pointerId = null;
   canvas.classList.remove('cursor-grabbing');
 
-  if (!pulledEnough && pullFraction > 0.12) {
-    lever.earlyReleaseHintUntil = performance.now() + 2400;
+  if (!pulledEnough && pullFraction > 0.14) {
+    showToast('Pull all the way down to spin');
     sound.playRatchetClick(0.2);
   }
 }
@@ -538,33 +579,35 @@ canvas.addEventListener('pointercancel', () => {
   endLeverDrag();
 });
 
-// Keyboard shortcut: Space performs a full physical lever pull
+// Keyboard: Space pulls lever when modal is closed; Escape rejects modal
 let autoPullPhase = 0;
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space' && !e.repeat && document.activeElement === document.body) {
+  if (e.code === 'Escape' && modalOpen) {
+    closeIdeaModal();
+    return;
+  }
+  if (e.code === 'Space' && !e.repeat && !modalOpen && document.activeElement === document.body) {
     e.preventDefault();
     if (!isSpinning && !lever.isDragging && autoPullPhase === 0) {
       sound.ensureContext();
       autoPullPhase = 1;
       lever.latchedThisPull = false;
       lever.lastDetentIndex = -1;
-      lever.hasEverPulled = true;
     }
   }
 });
 
 // ============================================================================
-// 6. UI BUTTON WIRING
+// 6. MODAL & HEADER BUTTON WIRING
 // ============================================================================
-ui.btnCopyIdea.addEventListener('click', () => {
-  if (!currentIdea) return;
-  const text = `${currentIdea.conceptName} (${currentIdea.comboLine})\n${currentIdea.pitch}\n${currentIdea.hook}`;
-  copyText(text, `Copied "${currentIdea.conceptName}"`);
+ui.btnReject.addEventListener('click', () => {
+  closeIdeaModal();
 });
 
-ui.btnCopyPrompt.addEventListener('click', () => {
+ui.btnCopyPrompt.addEventListener('click', async () => {
   if (!currentCombo) return;
-  copyText(buildAgentPrompt(...currentCombo), 'Copied full website build prompt!');
+  await copyText(buildAgentPrompt(...currentCombo), 'Build prompt copied!');
+  ui.btnCopyPrompt.textContent = 'Copied Build Prompt ✓';
 });
 
 ui.btnClearHolds.addEventListener('click', () => {
@@ -604,55 +647,7 @@ ui.btnHistory.addEventListener('click', () => {
 ui.btnCloseHistory.addEventListener('click', () => setDrawerOpen(false));
 
 // ============================================================================
-// 7. 3D-PROJECTED FLOATING LEVER CUE
-// ============================================================================
-const knobWorldPos = new THREE.Vector3();
-
-function updateLeverCue(now) {
-  const showEarlyHint = now < lever.earlyReleaseHintUntil;
-  const shouldShow =
-    lever.isDragging ||
-    showEarlyHint ||
-    (!lever.hasEverPulled && !isSpinning) ||
-    (hoveredInteractive === 'lever' && !isSpinning);
-
-  if (!shouldShow) {
-    ui.leverCue.classList.remove('visible', 'dragging', 'latched');
-    return;
-  }
-
-  machine.knobMesh.getWorldPosition(knobWorldPos);
-  knobWorldPos.project(camera);
-
-  const screenX = (knobWorldPos.x * 0.5 + 0.5) * window.innerWidth;
-  const screenY = (-knobWorldPos.y * 0.5 + 0.5) * window.innerHeight;
-
-  const cueW = 178;
-  const prefersRight = screenX + 34 + cueW < window.innerWidth - 12;
-  const posX = prefersRight ? screenX + 34 : Math.max(12, screenX - cueW - 28);
-  const posY = Math.min(window.innerHeight - 150, Math.max(66, screenY - 20));
-
-  ui.leverCue.style.transform = `translate(${Math.round(posX)}px, ${Math.round(posY)}px)`;
-  ui.leverCue.classList.add('visible');
-
-  if (lever.isDragging) {
-    const pct = Math.min(100, Math.round((lever.angle / LEVER_TRIGGER_ANGLE) * 100));
-    ui.leverCue.classList.add('dragging');
-    ui.leverCue.classList.toggle('latched', lever.latchedThisPull);
-    ui.tensionTrack.classList.remove('hidden');
-    ui.tensionFill.style.width = `${pct}%`;
-    ui.leverCueText.textContent = lever.latchedThisPull ? 'LATCHED!' : `PULL ${pct}%`;
-  } else {
-    ui.leverCue.classList.remove('dragging', 'latched');
-    ui.tensionTrack.classList.add('hidden');
-    ui.leverCueText.textContent = showEarlyHint
-      ? 'Pull further down!'
-      : 'Pull lever down';
-  }
-}
-
-// ============================================================================
-// 8. LOCKED SEATED-POV CAMERA & ANIMATION LOOP
+// 7. LOCKED SEATED-POV CAMERA & ANIMATION LOOP
 // ============================================================================
 const clock = new THREE.Clock();
 
@@ -660,18 +655,17 @@ function updateSeatedPOV() {
   const aspect = window.innerWidth / window.innerHeight;
   const fovRad = THREE.MathUtils.degToRad(camera.fov);
 
-  // Seated close-up right at the machine: reels fill center stage, lever right at hand
-  // Automatically step back slightly only on narrow/portrait viewports so lever stays in frame
-  const requiredHalfW = 2.95;
+  // Seated POV framed so the casino neon CTA floats cleanly above the top arch
+  // while the 3 reels, HOLD buttons, and glowing lever stay large and centered
+  const requiredHalfW = 3.05;
   const minZForWidth = requiredHalfW / (Math.tan(fovRad * 0.5) * aspect) + 0.85;
-  const camZ = Math.max(7.45, minZForWidth);
+  const camZ = Math.max(8.55, minZForWidth);
 
   const lookX = 0.42;
-  const lookY = 0.02;
+  const lookY = 0.48;
 
-  // Seated eye-level slightly above reel center, looking gently down into the glass & deck
   const bumpY = cabinetRecoil.pitch * 0.025;
-  camera.position.set(lookX - 0.06, 0.42 + bumpY, camZ);
+  camera.position.set(lookX - 0.06, 0.82 + bumpY, camZ);
   camera.lookAt(lookX, lookY, 0.25);
 }
 
@@ -681,7 +675,7 @@ function animate() {
   const now = performance.now();
   const t = now * 0.001;
 
-  // --- 1. Lever physics (Auto-pull via Space or damped spring return) ---
+  // --- 1. Lever physics & glowing crimson handle aura ---
   if (autoPullPhase === 1) {
     lever.angle += dt * 5.0;
     for (let d = 0; d < RATCHET_DETENTS.length; d++) {
@@ -714,14 +708,29 @@ function animate() {
   }
   machine.leverPivot.rotation.x = lever.angle;
 
-  // Inviting warm crimson glow on handle knob when awaiting pull
-  const knobGlow =
-    hoveredInteractive === 'lever' && !isSpinning
-      ? 0.8
-      : !isSpinning
-        ? 0.32 + Math.sin(t * 3.1) * 0.18
-        : 0.15;
-  machine.bakeliteKnobMat.emissiveIntensity = knobGlow;
+  // Feathered volumetric 3D glow on the lever knob (intensifies on hover or drag)
+  const readyToPull = !isSpinning && !modalOpen;
+  const pullCharge = Math.min(1, lever.angle / LEVER_TRIGGER_ANGLE);
+  if (lever.isDragging) {
+    machine.bakeliteKnobMat.emissiveIntensity = 0.85 + pullCharge * 1.1;
+    machine.leverHaloMat.opacity = 0.72 + pullCharge * 0.28;
+    const s = 1.25 + pullCharge * 0.3;
+    machine.leverHalo.scale.set(s, s, 1);
+    machine.leverGlowLight.intensity = 6.5 + pullCharge * 8.0;
+  } else if (readyToPull) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
+    const hoverBoost = hoveredInteractive === 'lever' ? 0.35 : 0;
+    machine.bakeliteKnobMat.emissiveIntensity = 0.52 + pulse * 0.48 + hoverBoost;
+    machine.leverHaloMat.opacity = 0.45 + pulse * 0.35 + hoverBoost * 0.2;
+    const s = 1.12 + pulse * 0.2 + hoverBoost * 0.14;
+    machine.leverHalo.scale.set(s, s, 1);
+    machine.leverGlowLight.intensity = 3.2 + pulse * 3.8 + hoverBoost * 4.0;
+  } else {
+    machine.bakeliteKnobMat.emissiveIntensity = 0.14;
+    machine.leverHaloMat.opacity = 0.08;
+    machine.leverHalo.scale.set(1.0, 1.0, 1);
+    machine.leverGlowLight.intensity = 0.8;
+  }
 
   // --- 2. Cabinet Recoil Spring ---
   const recoilAccel = -140 * cabinetRecoil.pitch - 14 * cabinetRecoil.vel;
@@ -736,7 +745,7 @@ function animate() {
     btn.cap.position.y = btn.currentY;
   }
 
-  // --- 4. Mechanical Reel Spin & Staggered Braking ---
+  // --- 4. 2-Phase Suspenseful Staggered Reel Spin ---
   if (isSpinning) {
     let anyStillSpinning = false;
     const slotStep = (Math.PI * 2) / NUM_SLOTS;
@@ -746,28 +755,27 @@ function animate() {
       if (!st.spinning) continue;
 
       st.elapsed += dt;
-      const progress = Math.min(1, st.elapsed / st.duration);
-      const eased = easeReelStop(progress);
       const prevAngle = machine.reels[i].angle;
-      const nextAngle = st.startAngle + (st.targetAngle - st.startAngle) * eased;
+      const nextAngle = evaluateReelAngle(st, st.elapsed);
 
       machine.reels[i].angle = nextAngle;
       machine.reels[i].group.rotation.x = nextAngle;
 
+      const remaining = st.totalDuration - st.elapsed;
       const tickIndex = Math.floor(nextAngle / slotStep);
-      if (tickIndex !== st.lastTickIndex && progress < 0.96) {
+      if (tickIndex !== st.lastTickIndex && remaining > 0.09) {
         st.lastTickIndex = tickIndex;
-        const speedNorm = Math.min(1, Math.abs(nextAngle - prevAngle) / (dt * 18));
+        const speedNorm = Math.min(1, Math.abs(nextAngle - prevAngle) / (dt * 20));
         sound.playReelTick(i, speedNorm);
       }
 
-      if (progress >= 0.94 && !st.stoppedSoundPlayed) {
+      if (remaining <= 0.08 && !st.stoppedSoundPlayed) {
         st.stoppedSoundPlayed = true;
         sound.playReelStop(i);
-        cabinetRecoil.vel -= 0.24;
+        cabinetRecoil.vel -= 0.28;
       }
 
-      if (progress >= 1) {
+      if (st.elapsed >= st.totalDuration) {
         st.spinning = false;
         machine.reels[i].currentSlot = st.targetSlot;
         machine.reels[i].angle = getSlotAngle(st.targetSlot);
@@ -814,11 +822,10 @@ function animate() {
 
   updateSeatedPOV();
   renderer.render(scene, camera);
-  updateLeverCue(now);
 }
 
 // ============================================================================
-// 9. RESIZE & BOOTSTRAP
+// 8. RESIZE & BOOTSTRAP
 // ============================================================================
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;

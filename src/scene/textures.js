@@ -485,3 +485,24 @@ export function createHoldCapTexture(index, active) {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+// Feathered radial glow sprite texture (zero hard silhouette edge)
+export function createSoftGlowTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
+  grad.addColorStop(0.0, 'rgba(255, 180, 95, 0.92)');
+  grad.addColorStop(0.32, 'rgba(255, 92, 48, 0.52)');
+  grad.addColorStop(0.65, 'rgba(220, 42, 24, 0.16)');
+  grad.addColorStop(1.0, 'rgba(200, 25, 15, 0.0)');
+
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}

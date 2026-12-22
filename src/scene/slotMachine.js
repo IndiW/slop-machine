@@ -8,6 +8,7 @@ import {
   createReelStripCanvas,
   renderReelStrip,
   createHoldCapTexture,
+  createSoftGlowTexture,
 } from './textures.js';
 
 export const NUM_SLOTS = 12;
@@ -994,6 +995,25 @@ export function buildSlotMachine(initialReelSlots) {
   knobRing.position.set(0.51, 2.09, 0.06);
   leverPivot.add(knobRing);
 
+  // Soft feathered radial glow sprite around the lever handle (zero hard edge)
+  const leverHaloMat = new THREE.SpriteMaterial({
+    map: createSoftGlowTexture(),
+    color: 0xff7b42,
+    transparent: true,
+    opacity: 0.72,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const leverHalo = new THREE.Sprite(leverHaloMat);
+  leverHalo.scale.set(1.22, 1.22, 1);
+  leverHalo.position.set(0.51, 2.09, 0.02);
+  leverPivot.add(leverHalo);
+
+  // Warm localized PointLight attached to the lever handle so it visibly glows
+  const leverGlowLight = new THREE.PointLight(0xff4a24, 4.5, 4.2, 1.8);
+  leverGlowLight.position.set(0.51, 2.09, 0.34);
+  leverPivot.add(leverGlowLight);
+
   // Generous invisible hitbox around knob + upper shaft for effortless mouse & touch grabbing
   const leverHitSphere = new THREE.Mesh(
     new THREE.SphereGeometry(0.52, 16, 12),
@@ -1064,6 +1084,9 @@ export function buildSlotMachine(initialReelSlots) {
     leverPivot,
     knobMesh,
     bakeliteKnobMat,
+    leverHaloMat,
+    leverHalo,
+    leverGlowLight,
     holdButtons,
     marqueeBulbs,
     marqueeFaceMat,
