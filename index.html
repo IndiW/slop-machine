@@ -6,7 +6,7 @@
     <title>SLOP MACHINE — Mechanical Website Idea Dispenser</title>
     <meta
       name="description"
-      content="Pull the physical brass-and-chrome lever on a realistic 3D Three.js slot machine to roll chaotic website startup ideas like Tinder — For — Ducks."
+      content="Sit down at a 3D mechanical slot machine and pull the lever to generate website ideas mixing real-world problems with unexpected twists."
     />
     <link
       rel="icon"
@@ -19,8 +19,8 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-CTSkjXj5.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C3z_2ILb.css">
+    <script type="module" crossorigin src="./assets/index-B1dS0qqM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D88Ppju8.css">
   </head>
   <body>
     <main id="app" class="app-shell">
@@ -30,7 +30,7 @@
       <header class="top-bar">
         <div class="brand-lockup">
           <h1 class="brand-title">SLOP MACHINE</h1>
-          <p class="brand-sub">Mechanical Website Idea Dispenser &middot; Model 01</p>
+          <p class="brand-sub">Idea Dispenser &middot; 100% Local</p>
         </div>
 
         <nav class="top-controls" aria-label="Machine controls">
@@ -57,7 +57,7 @@
 
           <button
             id="btn-history"
-            class="icon-btn"
+            class="icon-btn hidden"
             type="button"
             aria-label="Open spin history"
             aria-expanded="false"
@@ -68,15 +68,18 @@
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             <span class="btn-label">Log</span>
-            <span id="history-count" class="count-badge">1</span>
+            <span id="history-count" class="count-badge">0</span>
           </button>
         </nav>
       </header>
 
       <!-- 3D-Projected Floating Lever Pull Cue -->
       <div id="lever-cue" class="lever-cue" role="status" aria-live="polite">
-        <span class="lever-cue-arrow" aria-hidden="true">&darr;</span>
-        <span id="lever-cue-text" class="lever-cue-text">Drag lever down</span>
+        <div class="lever-cue-row">
+          <span class="lever-cue-pointer" aria-hidden="true">&larr;</span>
+          <span id="lever-cue-text" class="lever-cue-text">Pull lever down</span>
+          <span class="lever-cue-arrow" aria-hidden="true">&darr;</span>
+        </div>
         <div id="lever-tension-track" class="lever-tension-track hidden">
           <div id="lever-tension-fill" class="lever-tension-fill"></div>
         </div>
@@ -85,37 +88,60 @@
       <!-- Subtle Toast Notification -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      <!-- Bottom Result Dock -->
-      <section id="result-dock" class="result-dock" aria-label="Generated website idea">
-        <div class="result-main">
-          <div class="result-eyebrow-row">
-            <span id="spin-serial" class="spin-serial">DISPENSED #001</span>
-            <span class="hold-tip">Click HOLD buttons on deck to lock reels &middot; Drag backdrop to inspect</span>
-          </div>
-
-          <div id="idea-readout" class="idea-readout" aria-live="polite">
-            <span id="word-0" class="idea-word">Tinder</span>
-            <span class="idea-sep" aria-hidden="true">&mdash;</span>
-            <span id="word-1" class="idea-word idea-word-mid">For</span>
-            <span class="idea-sep" aria-hidden="true">&mdash;</span>
-            <span id="word-2" class="idea-word">Ducks</span>
-          </div>
-
-          <p id="idea-pitch" class="idea-pitch">
-            Swipe right to match with ducks — built around verified profiles, super-likes, and chaotic first-date icebreakers, tailored for pond regulars with strong opinions on sourdough crumbs.
+      <!-- Bottom Dock: Clean Instruction First, Then Generated Idea After First Pull -->
+      <section id="result-dock" class="result-dock mode-intro" aria-label="Machine instructions and generated idea">
+        <!-- First-Load Instruction State (No default prompt / no copy buttons) -->
+        <div id="intro-prompt" class="intro-prompt">
+          <span class="intro-step-tag">READY</span>
+          <p class="intro-copy">
+            Grab the crimson lever on the right and pull it down to roll a website idea — some genuinely useful, some gloriously stupid.
           </p>
+          <span class="intro-kbd-hint">or press <kbd>Space</kbd></span>
         </div>
 
-        <div class="result-actions">
-          <button id="btn-copy-idea" class="action-btn action-btn-secondary" type="button">
-            Copy Idea
-          </button>
-          <button id="btn-copy-prompt" class="action-btn action-btn-primary" type="button">
-            Copy Build Prompt
-          </button>
-          <button id="btn-clear-holds" class="action-btn action-btn-ghost hidden" type="button">
-            Clear Holds
-          </button>
+        <!-- Spinning State Indicator -->
+        <div id="spinning-status" class="spinning-status hidden" aria-live="polite">
+          <span class="intro-step-tag">SPINNING</span>
+          <p class="intro-copy">Rolling format, real-world friction, and curveball twist&hellip;</p>
+        </div>
+
+        <!-- Generated Idea State (Shown only after first lever pull lands) -->
+        <div id="idea-panel" class="idea-panel hidden">
+          <div class="result-main">
+            <div class="result-eyebrow-row">
+              <div class="eyebrow-left">
+                <span id="spin-serial" class="spin-serial">ROLL #001</span>
+                <span id="verdict-badge" class="verdict-badge">ACTUALLY USEFUL</span>
+              </div>
+              <span class="hold-tip">Click HOLD buttons on deck to lock individual reels</span>
+            </div>
+
+            <div class="idea-headline-row">
+              <h2 id="concept-name" class="concept-name"></h2>
+              <div id="idea-readout" class="idea-readout" aria-live="polite">
+                <span id="word-0" class="idea-word"></span>
+                <span class="idea-sep" aria-hidden="true">&middot;</span>
+                <span id="word-1" class="idea-word idea-word-mid"></span>
+                <span class="idea-sep" aria-hidden="true">&middot;</span>
+                <span id="word-2" class="idea-word"></span>
+              </div>
+            </div>
+
+            <p id="idea-pitch" class="idea-pitch"></p>
+            <p id="idea-hook" class="idea-hook"></p>
+          </div>
+
+          <div class="result-actions">
+            <button id="btn-copy-idea" class="action-btn action-btn-secondary" type="button">
+              Copy Idea
+            </button>
+            <button id="btn-copy-prompt" class="action-btn action-btn-primary" type="button">
+              Copy Build Prompt
+            </button>
+            <button id="btn-clear-holds" class="action-btn action-btn-ghost hidden" type="button">
+              Clear Holds
+            </button>
+          </div>
         </div>
       </section>
 
