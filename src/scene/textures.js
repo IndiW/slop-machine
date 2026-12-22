@@ -316,7 +316,7 @@ export function renderReelStrip(canvas, reelIndex, slots) {
   ctx.fillRect(14, 0, 4, canvas.height);
   ctx.fillRect(W - 18, 0, 4, canvas.height);
 
-  const colTag = reelIndex === 0 ? 'CONCEPT' : reelIndex === 1 ? 'TWIST' : 'AUDIENCE';
+  const colTag = reelIndex === 0 ? 'FORMAT' : reelIndex === 1 ? 'PROBLEM' : 'TWIST';
 
   for (let i = 0; i < numSlots; i++) {
     const item = slots[i];
@@ -327,6 +327,12 @@ export function renderReelStrip(canvas, reelIndex, slots) {
     if (i % 2 === 1) {
       ctx.fillStyle = 'rgba(196, 166, 114, 0.08)';
       ctx.fillRect(0, y0, W, cellH);
+    }
+
+    // Subtle warm vintage tint on the initial PULL / THE / LEVER ready faces
+    if (item.isPlaceholder) {
+      ctx.fillStyle = 'rgba(181, 31, 28, 0.06)';
+      ctx.fillRect(20, y0 + 10, W - 40, cellH - 20);
     }
 
     // Top/bottom crisp printed mechanical divider rules
@@ -344,7 +350,11 @@ export function renderReelStrip(canvas, reelIndex, slots) {
 
     // Subtle column micro-label or category badge at top of cell
     const topLabel = item.tag || colTag;
-    ctx.fillStyle = reelIndex === 1 ? 'rgba(130, 82, 24, 0.55)' : 'rgba(110, 42, 30, 0.52)';
+    ctx.fillStyle = item.isPlaceholder
+      ? 'rgba(143, 29, 24, 0.72)'
+      : reelIndex === 1
+        ? 'rgba(130, 82, 24, 0.6)'
+        : 'rgba(110, 42, 30, 0.54)';
     ctx.font = '700 18px "DM Sans", "Helvetica Neue", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -360,18 +370,21 @@ export function renderReelStrip(canvas, reelIndex, slots) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    if (reelIndex === 1) {
-      // Middle connector reel: bold condensed contrast
-      ctx.fillStyle = label === 'For' ? '#8f1d18' : '#1b110b';
-      drawFittedText(ctx, label.toUpperCase(), W / 2, cy + 4, W - 82, 86, 42, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
+    if (item.isPlaceholder) {
+      ctx.fillStyle = '#8f1d18';
+      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 108, 52, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
+    } else if (reelIndex === 1) {
+      // Middle problem/domain reel: rich dark espresso ink
+      ctx.fillStyle = '#1b110b';
+      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 94, 42, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
     } else if (reelIndex === 0) {
-      // Left platform reel: bold heavy poster type with brand-inspired deep ink tint
+      // Left mechanism reel: bold poster ink with brand-inspired deep tint
       ctx.fillStyle = item.accent || '#1c1512';
-      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 98, 46, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
+      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 96, 44, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
     } else {
-      // Right subject reel: bold warm obsidian ink
-      ctx.fillStyle = '#17100c';
-      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 96, 44, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
+      // Right twist/constraint reel: bold deep oxblood-bronze ink
+      ctx.fillStyle = '#5c1812';
+      drawFittedText(ctx, label.toUpperCase(), W / 2, cy + 4, W - 76, 84, 38, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
     }
   }
 }
