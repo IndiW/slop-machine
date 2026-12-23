@@ -316,7 +316,7 @@ export function renderReelStrip(canvas, reelIndex, slots) {
   ctx.fillRect(14, 0, 4, canvas.height);
   ctx.fillRect(W - 18, 0, 4, canvas.height);
 
-  const colTag = reelIndex === 0 ? 'FORMAT' : reelIndex === 1 ? 'PROBLEM' : 'TWIST';
+  const colTag = reelIndex === 0 ? 'DOMAIN' : reelIndex === 1 ? 'LENS' : 'CONSTRAINT';
 
   for (let i = 0; i < numSlots; i++) {
     const item = slots[i];
@@ -348,7 +348,7 @@ export function renderReelStrip(canvas, reelIndex, slots) {
     drawDiamond(ctx, 32, cy, 5.5);
     drawDiamond(ctx, W - 32, cy, 5.5);
 
-    // Subtle column micro-label or category badge at top of cell
+    // Subtle column micro-label at top of cell
     const topLabel = item.tag || colTag;
     ctx.fillStyle = item.isPlaceholder
       ? 'rgba(143, 29, 24, 0.72)'
@@ -373,18 +373,18 @@ export function renderReelStrip(canvas, reelIndex, slots) {
     if (item.isPlaceholder) {
       ctx.fillStyle = '#8f1d18';
       drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 108, 52, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
-    } else if (reelIndex === 1) {
-      // Middle problem/domain reel: rich dark espresso ink
-      ctx.fillStyle = '#1b110b';
-      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 94, 42, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
     } else if (reelIndex === 0) {
-      // Left mechanism reel: bold poster ink with brand-inspired deep tint
+      // Reel 1 (DOMAIN): bold tinted poster ink
       ctx.fillStyle = item.accent || '#1c1512';
-      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 96, 44, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
+      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 94, 42, '900', '"Oswald", "Arial Narrow", Impact, sans-serif');
+    } else if (reelIndex === 1) {
+      // Reel 2 (LENS): crisp rich dark espresso ink
+      ctx.fillStyle = '#1b110b';
+      drawFittedText(ctx, label, W / 2, cy + 4, W - 76, 90, 40, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
     } else {
-      // Right twist/constraint reel: bold deep oxblood-bronze ink
+      // Reel 3 (CONSTRAINT): deep oxblood-bronze condensed uppercase
       ctx.fillStyle = '#5c1812';
-      drawFittedText(ctx, label.toUpperCase(), W / 2, cy + 4, W - 76, 84, 38, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
+      drawFittedText(ctx, label.toUpperCase(), W / 2, cy + 4, W - 76, 82, 36, '800', '"Oswald", "Arial Narrow", Impact, sans-serif');
     }
   }
 }

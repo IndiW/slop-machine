@@ -2,9 +2,9 @@ import './style.css';
 import * as THREE from 'three';
 import {
   READY_REEL_WORDS,
-  REEL_1_MECHANICS,
-  REEL_2_DOMAINS,
-  REEL_3_TWISTS,
+  REEL_1_DOMAINS,
+  REEL_2_LENSES,
+  REEL_3_CONSTRAINTS,
   pickRandomFrom,
   synthesizeIdea,
   buildAgentPrompt,
@@ -20,7 +20,7 @@ import {
 // ============================================================================
 // 1. INITIAL REEL STRIP DATA (Slot 0 = "PULL — THE — LEVER" ready state)
 // ============================================================================
-const POOLS = [REEL_1_MECHANICS, REEL_2_DOMAINS, REEL_3_TWISTS];
+const POOLS = [REEL_1_DOMAINS, REEL_2_LENSES, REEL_3_CONSTRAINTS];
 
 function buildInitialSlots(reelIndex) {
   const readyWord = READY_REEL_WORDS[reelIndex];
@@ -106,15 +106,17 @@ const ui = {
   neonCta: document.getElementById('casino-neon-cta'),
   ideaModal: document.getElementById('idea-modal'),
   spinSerial: document.getElementById('spin-serial'),
-  verdictBadge: document.getElementById('verdict-badge'),
-  conceptName: document.getElementById('concept-name'),
   wordEls: [
     document.getElementById('word-0'),
     document.getElementById('word-1'),
     document.getElementById('word-2'),
   ],
-  ideaPitch: document.getElementById('idea-pitch'),
-  ideaTwist: document.getElementById('idea-twist'),
+  noteEls: [
+    document.getElementById('note-0'),
+    document.getElementById('note-1'),
+    document.getElementById('note-2'),
+  ],
+  ideaFraming: document.getElementById('idea-framing'),
   btnReject: document.getElementById('btn-reject'),
   btnCopyPrompt: document.getElementById('btn-copy-prompt'),
   btnClearHolds: document.getElementById('btn-clear-holds'),
@@ -370,17 +372,14 @@ function openIdeaModal() {
   modalOpen = true;
   ui.neonCta.classList.add('dimmed');
 
-  ui.spinSerial.textContent = `ROLL #${String(spinCount).padStart(3, '0')}`;
-  ui.verdictBadge.textContent = currentIdea.verdict.label;
-  ui.verdictBadge.className = `verdict-badge tier-${currentIdea.verdict.tier}`;
+  ui.spinSerial.textContent = `PROMPT #${String(spinCount).padStart(3, '0')}`;
 
-  ui.wordEls[0].textContent = currentCombo[0].label;
-  ui.wordEls[1].textContent = currentCombo[1].label;
-  ui.wordEls[2].textContent = currentCombo[2].label;
+  for (let i = 0; i < 3; i++) {
+    ui.wordEls[i].textContent = currentCombo[i].label;
+    ui.noteEls[i].textContent = currentCombo[i].note;
+  }
 
-  ui.conceptName.textContent = currentIdea.conceptName;
-  ui.ideaPitch.textContent = currentIdea.pitch;
-  ui.ideaTwist.textContent = `Rule: ${currentIdea.twist}`;
+  ui.ideaFraming.textContent = currentIdea.framing;
   ui.btnCopyPrompt.textContent = 'Copy Build Prompt';
 
   ui.ideaModal.classList.remove('hidden');
@@ -406,20 +405,18 @@ function renderHistory() {
     li.className = 'history-item';
     li.innerHTML = `
       <div class="history-item-head">
-        <span class="history-item-num">#${String(entry.num).padStart(3, '0')} &middot; ${entry.idea.verdict.label}</span>
+        <span class="history-item-num">#${String(entry.num).padStart(3, '0')}</span>
         <span class="history-item-copy">Copy prompt</span>
       </div>
       <div class="history-item-title"></div>
-      <div class="history-item-combo"></div>
       <p class="history-item-pitch"></p>
     `;
-    li.querySelector('.history-item-title').textContent = entry.idea.conceptName;
-    li.querySelector('.history-item-combo').textContent = entry.idea.comboLine;
-    li.querySelector('.history-item-pitch').textContent = entry.idea.pitch;
+    li.querySelector('.history-item-title').textContent = entry.idea.comboLine;
+    li.querySelector('.history-item-pitch').textContent = entry.idea.framing;
     li.addEventListener('click', () => {
       copyText(
         buildAgentPrompt(...entry.combo),
-        `Copied build prompt for "${entry.idea.conceptName}"`
+        `Copied build prompt for "${entry.idea.comboLine}"`
       );
     });
     ui.historyList.appendChild(li);

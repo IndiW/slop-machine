@@ -1,594 +1,103 @@
-// 100% Local Client-Side Idea Engine (Zero API calls, zero tokens)
-// Concise, high-signal website ideas blending real-world friction with playful twists.
+// Option 3: Design-Jam Creative Spark Deck (100% Local — Zero API calls, zero tokens)
+// Three evocative dials: DOMAIN x LENS x CONSTRAINT
+// Deliberately open-ended on the drums, crisp 1-line framing question in the modal,
+// and a clean structured creative brief when you click "Copy Build Prompt".
 
 export const READY_REEL_WORDS = [
   { label: 'PULL', tag: 'READY', accent: '#8f1d18', isPlaceholder: true },
-  { label: 'THE', tag: 'INSERT LUCK', accent: '#7d5214', isPlaceholder: true },
-  { label: 'LEVER', tag: 'PULL DOWN', accent: '#8f1d18', isPlaceholder: true },
+  { label: 'THE', tag: 'READY', accent: '#7d5214', isPlaceholder: true },
+  { label: 'LEVER', tag: 'READY', accent: '#8f1d18', isPlaceholder: true },
 ];
 
-// REEL 1: Format / Mechanism
-export const REEL_1_MECHANICS = [
-  {
-    label: 'Ledger',
-    tag: 'FORMAT',
-    accent: '#1f4e78',
-    noun: 'public ledger',
-    action: 'log dated entries so hidden patterns become searchable',
-    ui: 'searchable address/item ledger with verified entries',
-    titleFmt: (d) => `${d} Ledger`,
-    tone: 'useful',
-  },
-  {
-    label: 'Bounty',
-    tag: 'FORMAT',
-    accent: '#9a5b13',
-    noun: 'micro-bounty board',
-    action: 'post tiny rewards for fixing or verifying real annoyances',
-    ui: 'pinboard of small tasks with photo-proof claims',
-    titleFmt: (d) => `${d} Bounties`,
-    tone: 'useful',
-  },
-  {
-    label: 'Tribunal',
-    tag: 'FORMAT',
-    accent: '#7b241c',
-    noun: 'stranger tribunal',
-    action: 'submit two-sided disputes to a 5-stranger jury for a binding verdict',
-    ui: 'rapid case docket with gavel voting',
-    titleFmt: (d) => `${d} Tribunal`,
-    tone: 'silly',
-  },
-  {
-    label: 'Swap',
-    tag: 'FORMAT',
-    accent: '#1e6b3a',
-    noun: 'barter board',
-    action: 'trade surplus goods, tools, or favors with zero cash',
-    ui: 'instant claim grid with trade offers',
-    titleFmt: (d) => `${d} Swap`,
-    tone: 'useful',
-  },
-  {
-    label: 'Heatmap',
-    tag: 'FORMAT',
-    accent: '#b7410e',
-    noun: 'live heatmap',
-    action: 'drop one-tap pings so everyone spots real-time hotspots',
-    ui: 'interactive neighborhood map with decaying pins',
-    titleFmt: (d) => `${d} Radar`,
-    tone: 'useful',
-  },
-  {
-    label: 'Match',
-    tag: 'FORMAT',
-    accent: '#a93226',
-    noun: 'blunt matcher',
-    action: 'pair people strictly by three honest dealbreakers',
-    ui: 'focused card stack with instant compatibility match',
-    titleFmt: (d) => `${d} Match`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Panic Button',
-    tag: 'FORMAT',
-    accent: '#9e1c1c',
-    noun: 'one-tap escape button',
-    action: 'hit one giant button for an instant exit script or rescue plan',
-    ui: 'single giant button built for one-handed use',
-    titleFmt: (d) => `${d} Panic Button`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Confessional',
-    tag: 'FORMAT',
-    accent: '#4a235a',
-    noun: 'anonymous confessional',
-    action: 'drop candid confessions while readers vote forgiven or unhinged',
-    ui: 'dimly lit dropbox and live confession wall',
-    titleFmt: (d) => `${d} Confessional`,
-    tone: 'silly',
-  },
-  {
-    label: 'Co-op',
-    tag: 'FORMAT',
-    accent: '#196f3d',
-    noun: 'group-buy co-op',
-    action: 'pool small contributions with neighbors to split bulk costs',
-    ui: 'threshold progress tracker that unlocks at quorum',
-    titleFmt: (d) => `${d} Co-op`,
-    tone: 'useful',
-  },
-  {
-    label: 'Escrow',
-    tag: 'FORMAT',
-    accent: '#2c3e50',
-    noun: 'accountability vault',
-    action: 'lock a deadline with real stakes that forfeit if you flake',
-    ui: 'countdown vault with proof upload',
-    titleFmt: (d) => `${d} Escrow`,
-    tone: 'useful',
-  },
-  {
-    label: 'Field Guide',
-    tag: 'FORMAT',
-    accent: '#5d4037',
-    noun: 'crowdsourced field guide',
-    action: 'catalog real-world sightings with rarity tiers and survival tips',
-    ui: 'illustrated taxonomy with sighting cards',
-    titleFmt: (d) => `Field Guide to ${d}`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Audit',
-    tag: 'FORMAT',
-    accent: '#1b4f72',
-    noun: 'transparency auditor',
-    action: 'paste a bill or link to expose the real cost stripped of spin',
-    ui: 'side-by-side fine-print & fee breakdown calculator',
-    titleFmt: (d) => `${d} Audit`,
-    tone: 'useful',
-  },
-  {
-    label: 'Hotline',
-    tag: 'FORMAT',
-    accent: '#881337',
-    noun: 'micro-advice hotline',
-    action: 'drop one dilemma and get a single sharp reply from a volunteer',
-    ui: 'live single-question queue paired with human responders',
-    titleFmt: (d) => `${d} Hotline`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Betting Pool',
-    tag: 'FORMAT',
-    accent: '#7d6608',
-    noun: 'prediction market',
-    action: 'wager fake points on hyper-mundane local outcomes',
-    ui: 'live shifting odds cards and leaderboard',
-    titleFmt: (d) => `${d} Odds`,
-    tone: 'silly',
-  },
-  {
-    label: 'Dead Drop',
-    tag: 'FORMAT',
-    accent: '#262626',
-    noun: 'location-locked dropbox',
-    action: 'leave hidden tips or warnings that only unlock on-site',
-    ui: 'proximity-gated note feed pinned to coordinates',
-    titleFmt: (d) => `${d} Dead Drop`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Scoreboard',
-    tag: 'FORMAT',
-    accent: '#a04000',
-    noun: 'public report card',
-    action: 'boil messy reputations down to three ruthless A–F grades',
-    ui: 'directory of blunt report cards with recent incidents',
-    titleFmt: (d) => `${d} Scoreboard`,
-    tone: 'useful',
-  },
-  {
-    label: 'Time Capsule',
-    tag: 'FORMAT',
-    accent: '#34495e',
-    noun: 'sealed time capsule',
-    action: 'lock predictions or proof today and unseal them months later',
-    ui: 'date-locked vault with public unseal countdowns',
-    titleFmt: (d) => `${d} Capsule`,
-    tone: 'mixed',
-  },
-  {
-    label: 'Triage',
-    tag: 'FORMAT',
-    accent: '#145a32',
-    noun: '3-click triage tool',
-    action: 'answer three blunt prompts to get one calm next step fast',
-    ui: 'three-step decision tree with instant action card',
-    titleFmt: (d) => `${d} Triage`,
-    tone: 'useful',
-  },
-  {
-    label: 'Auction',
-    tag: 'FORMAT',
-    accent: '#7e5109',
-    noun: 'reverse auction',
-    action: 'make providers bid downward for the cleanest, fairest offer',
-    ui: 'ticking downward bid board',
-    titleFmt: (d) => `${d} Reverse Auction`,
-    tone: 'useful',
-  },
-  {
-    label: 'Alibi',
-    tag: 'FORMAT',
-    accent: '#5b2c6f',
-    noun: 'cover-story builder',
-    action: 'generate tailored, oddly plausible excuses with a realism slider',
-    ui: 'deadpan dossier generator with tone controls',
-    titleFmt: (d) => `${d} Alibi`,
-    tone: 'silly',
-  },
-  {
-    label: 'Shame Wall',
-    tag: 'FORMAT',
-    accent: '#922b21',
-    noun: 'hall of infamy',
-    action: 'nominate egregious offenses with screenshots for public notoriety',
-    ui: 'chronological wall of offenses with outrage meters',
-    titleFmt: (d) => `${d} Shame Wall`,
-    tone: 'silly',
-  },
-  {
-    label: 'Simulator',
-    tag: 'FORMAT',
-    accent: '#154360',
-    noun: 'interactive simulator',
-    action: 'tweak realistic sliders and watch what breaks first',
-    ui: 'tactile slider sandbox with live ripple metrics',
-    titleFmt: (d) => `${d} Simulator`,
-    tone: 'useful',
-  },
-  {
-    label: 'Dispatch',
-    tag: 'FORMAT',
-    accent: '#1d6f42',
-    noun: 'local SOS ticker',
-    action: 'broadcast quick local needs to whoever is three minutes away',
-    ui: 'live neighborhood alert feed with one-tap claims',
-    titleFmt: (d) => `${d} Dispatch`,
-    tone: 'useful',
-  },
-  {
-    label: 'Rumor Mill',
-    tag: 'FORMAT',
-    accent: '#6c2c2c',
-    noun: 'rumor tracker',
-    action: 'post local whispers and crowdsource confirmed vs. pure chaos',
-    ui: 'corkboard feed with verified/unhinged stamps',
-    titleFmt: (d) => `${d} Rumor Mill`,
-    tone: 'silly',
-  },
+// REEL 1: DOMAIN — real-world problems, everyday human moments & playful wildcards
+export const REEL_1_DOMAINS = [
+  { label: 'Food Waste', tag: 'DOMAIN', phrase: 'food waste', note: 'surplus groceries, ugly produce, and closing-time leftovers', accent: '#1e6b3a' },
+  { label: 'Rent', tag: 'DOMAIN', phrase: 'renting & landlords', note: 'leases, deposits, repairs, and housing transparency', accent: '#1f4e78' },
+  { label: 'Loneliness', tag: 'DOMAIN', phrase: 'making friends as an adult', note: 'low-pressure connection in modern cities', accent: '#5b2c6f' },
+  { label: 'Burnout', tag: 'DOMAIN', phrase: 'burnout & rest', note: 'overwork, boundaries, and slowing down', accent: '#7b241c' },
+  { label: 'Transit', tag: 'DOMAIN', phrase: 'public transit', note: 'ghost buses, delays, routes, and daily commutes', accent: '#154360' },
+  { label: 'Sidewalks', tag: 'DOMAIN', phrase: 'city sidewalks & streets', note: 'accessibility, crosswalks, bike lanes, and neighborhood care', accent: '#2c3e50' },
+  { label: 'Healthcare', tag: 'DOMAIN', phrase: 'healthcare & bills', note: 'opaque pricing, wait times, and navigating clinics', accent: '#145a32' },
+  { label: 'Subscriptions', tag: 'DOMAIN', phrase: 'subscription creep', note: 'forgotten recurring charges and cancel mazes', accent: '#922b21' },
+  { label: 'Privacy', tag: 'DOMAIN', phrase: 'digital privacy', note: 'tracking, terms of service, and personal data', accent: '#1c2833' },
+  { label: 'Repair', tag: 'DOMAIN', phrase: 'fixing broken things', note: 'repairing gear, lending tools, and fighting throwaway culture', accent: '#7e5109' },
+  { label: 'Lost Pets', tag: 'DOMAIN', phrase: 'lost neighborhood pets', note: 'sightings, search grids, and bringing animals home', accent: '#a04000' },
+  { label: 'Sleep', tag: 'DOMAIN', phrase: 'bad sleep habits', note: '2am scrolling, wind-down rituals, and morning regret', accent: '#283747' },
+  { label: 'Budgeting', tag: 'DOMAIN', phrase: 'everyday money stress', note: 'splitting costs, hidden fees, and stretching a paycheck', accent: '#196f3d' },
+  { label: 'Climate', tag: 'DOMAIN', phrase: 'local climate action', note: 'heatwaves, urban shade, energy, and neighborhood resilience', accent: '#117a65' },
+  { label: 'Roommates', tag: 'DOMAIN', phrase: 'living with roommates', note: 'shared chores, fridge diplomacy, and house peace', accent: '#884ea0' },
+  { label: 'Small Talk', tag: 'DOMAIN', phrase: 'awkward small talk', note: 'elevators, mixers, and surviving dry conversations', accent: '#b7410e' },
+  { label: 'Parking', tag: 'DOMAIN', phrase: 'city parking', note: 'confusing street signs, tow zones, and finding a spot', accent: '#2e4053' },
+  { label: 'Meetings', tag: 'DOMAIN', phrase: 'pointless meetings', note: 'calendar bloat, sync fatigue, and async escape hatches', accent: '#6c3483' },
+  { label: 'Leftovers', tag: 'DOMAIN', phrase: 'random fridge leftovers', note: 'turning three sad ingredients into dinner', accent: '#9a5b13' },
+  { label: 'First Dates', tag: 'DOMAIN', phrase: 'first dates', note: 'icebreakers, weird spots, and honest vibes', accent: '#a93226' },
+  { label: 'Moving', tag: 'DOMAIN', phrase: 'moving apartments', note: 'boxes, stairs, neighborhoods, and starting fresh', accent: '#5d4037' },
+  { label: 'Tipping', tag: 'DOMAIN', phrase: 'modern tipping culture', note: 'swivel checkout tablets and unclear etiquette', accent: '#7d6608' },
+  { label: 'Procrastination', tag: 'DOMAIN', phrase: 'procrastination', note: 'avoiding tiny tasks and tricking yourself into starting', accent: '#881337' },
+  { label: 'Noise', tag: 'DOMAIN', phrase: 'city noise & quiet', note: 'loud blocks, leaf blowers, and finding peaceful corners', accent: '#34495e' },
+  { label: 'Group Trips', tag: 'DOMAIN', phrase: 'planning group trips', note: 'endless polls, budgets, and herding friends', accent: '#1b4f72' },
+  { label: 'Local Ducks', tag: 'DOMAIN', phrase: 'local park ducks', note: 'territorial waterfowl, bread politics, and pond lore', accent: '#1d6f42' },
+  { label: 'City Pigeons', tag: 'DOMAIN', phrase: 'city pigeons', note: 'fearless urban birds and sidewalk fry heists', accent: '#4d5656' },
+  { label: 'Houseplants', tag: 'DOMAIN', phrase: 'dramatic houseplants', note: 'keeping moody ferns alive on a windowsill', accent: '#1e8449' },
+  { label: 'Raccoons', tag: 'DOMAIN', phrase: 'neighborhood raccoons', note: 'midnight trash-can engineering and backyard lore', accent: '#4a235a' },
+  { label: 'Ghosts', tag: 'DOMAIN', phrase: 'old-apartment ghosts', note: '3am radiator noises and mildly haunted rooms', accent: '#512e5f' },
 ];
 
-// REEL 2: Real-World Friction / Domain / Silliness
-export const REEL_2_DOMAINS = [
-  {
-    label: 'Rent',
-    tag: 'REAL WORLD',
-    scope: 'sketchy landlords, kept deposits, and ignored repairs',
-    tone: 'real',
-  },
-  {
-    label: 'Food Waste',
-    tag: 'REAL WORLD',
-    scope: 'closing-time bakery extras and surplus neighborhood groceries',
-    tone: 'real',
-  },
-  {
-    label: 'Junk Fees',
-    tag: 'REAL WORLD',
-    scope: 'surprise checkout surcharges and fake convenience fees',
-    tone: 'real',
-  },
-  {
-    label: 'Loneliness',
-    tag: 'REAL WORLD',
-    scope: 'low-pressure adult hangouts without dating-app weirdness',
-    tone: 'real',
-  },
-  {
-    label: 'Burnout',
-    tag: 'REAL WORLD',
-    scope: 'overworked calendars and guilt-free recovery boundaries',
-    tone: 'real',
-  },
-  {
-    label: 'Transit',
-    tag: 'REAL WORLD',
-    scope: 'ghost buses, stalled trains, and real commuter ground truth',
-    tone: 'real',
-  },
-  {
-    label: 'Sidewalks',
-    tag: 'REAL WORLD',
-    scope: 'broken curb ramps, flooded crosswalks, and blocked bike lanes',
-    tone: 'real',
-  },
-  {
-    label: 'Subscriptions',
-    tag: 'REAL WORLD',
-    scope: 'forgotten recurring charges and dark-pattern cancel mazes',
-    tone: 'real',
-  },
-  {
-    label: 'Healthcare',
-    tag: 'REAL WORLD',
-    scope: 'opaque clinic pricing, surprise bills, and real wait times',
-    tone: 'real',
-  },
-  {
-    label: 'Privacy',
-    tag: 'REAL WORLD',
-    scope: 'creepy app tracking and unreadable 40-page terms of service',
-    tone: 'real',
-  },
-  {
-    label: 'Lost Pets',
-    tag: 'REAL WORLD',
-    scope: 'neighborhood pet sightings and coordinated block searches',
-    tone: 'real',
-  },
-  {
-    label: 'Repair',
-    tag: 'REAL WORLD',
-    scope: 'fixable broken appliances and neighborhood tool lending',
-    tone: 'real',
-  },
-  {
-    label: 'Roommates',
-    tag: 'EVERYDAY',
-    scope: 'unwashed pans, fridge crimes, and thermostat diplomacy',
-    tone: 'everyday',
-  },
-  {
-    label: 'Group Trips',
-    tag: 'EVERYDAY',
-    scope: 'endless group-chat polls and uneven vacation splits',
-    tone: 'everyday',
-  },
-  {
-    label: 'Meetings',
-    tag: 'EVERYDAY',
-    scope: 'bloated calendar invites that should have been an email',
-    tone: 'everyday',
-  },
-  {
-    label: 'Parking',
-    tag: 'EVERYDAY',
-    scope: 'riddle-like street signs and predatory tow zones',
-    tone: 'everyday',
-  },
-  {
-    label: 'Ghosting',
-    tag: 'EVERYDAY',
-    scope: 'vanishing recruiters and post-interview radio silence',
-    tone: 'everyday',
-  },
-  {
-    label: 'Small Talk',
-    tag: 'EVERYDAY',
-    scope: 'painful elevator silence and awkward mixer exits',
-    tone: 'everyday',
-  },
-  {
-    label: 'Tipping',
-    tag: 'EVERYDAY',
-    scope: 'swivel-tablet checkout guilt and unclear tip norms',
-    tone: 'everyday',
-  },
-  {
-    label: 'Leftovers',
-    tag: 'EVERYDAY',
-    scope: 'random 9pm fridge scraps before caving to delivery',
-    tone: 'everyday',
-  },
-  {
-    label: 'Sleep',
-    tag: 'EVERYDAY',
-    scope: '2am doomscrolling and broken bedtime promises',
-    tone: 'everyday',
-  },
-  {
-    label: 'Noise',
-    tag: 'EVERYDAY',
-    scope: '7am leaf blowers, loud blocks, and quiet study corners',
-    tone: 'everyday',
-  },
-  {
-    label: 'Local Ducks',
-    tag: 'SILLY',
-    scope: 'territorial park mallards running snack protection rackets',
-    tone: 'absurd',
-  },
-  {
-    label: 'Pigeons',
-    tag: 'SILLY',
-    scope: 'fearless urban pigeons staging bold french-fry heists',
-    tone: 'absurd',
-  },
-  {
-    label: 'Raccoons',
-    tag: 'SILLY',
-    scope: 'midnight trash-can engineers defeating animal-proof latches',
-    tone: 'absurd',
-  },
-  {
-    label: 'Houseplants',
-    tag: 'SILLY',
-    scope: 'dramatic indoor ferns wilting out of pure spite',
-    tone: 'absurd',
-  },
-  {
-    label: 'Ghosts',
-    tag: 'SILLY',
-    scope: 'suspiciously creaky apartments and 3am radiator mysteries',
-    tone: 'absurd',
-  },
-  {
-    label: 'Procrastination',
-    tag: 'EVERYDAY',
-    scope: 'elaborate task avoidance and last-minute panic starts',
-    tone: 'everyday',
-  },
+// REEL 2: LENS — creative metaphor, format, or familiar mental model
+export const REEL_2_LENSES = [
+  { label: 'Tinder-Style', tag: 'LENS', phrase: 'a Tinder-style', note: 'swipe-to-match cards and instant pairing' },
+  { label: 'Waze-Style', tag: 'LENS', phrase: 'a Waze-style', note: 'crowd-reported live pins and hazard alerts' },
+  { label: 'Zillow-Style', tag: 'LENS', phrase: 'a Zillow-style', note: 'browsable listings, maps, and absurdly specific filters' },
+  { label: 'Duolingo-Style', tag: 'LENS', phrase: 'a Duolingo-style', note: 'bite-sized daily drills, streaks, and gentle guilt' },
+  { label: 'Museum', tag: 'LENS', phrase: 'an interactive museum', note: 'curated exhibits, plaques, and audio-guide energy' },
+  { label: 'Courtroom', tag: 'LENS', phrase: 'a courtroom', note: 'cases, evidence, stranger juries, and gavel verdicts' },
+  { label: 'Stock Market', tag: 'LENS', phrase: 'a stock-market', note: 'live tickers, rising/falling hype, and portfolios' },
+  { label: 'Field Guide', tag: 'LENS', phrase: 'a field-guide', note: 'illustrated taxonomy, rarity tiers, and sighting logs' },
+  { label: 'Confessional', tag: 'LENS', phrase: 'a confessional', note: 'candid dropbox submissions and quiet empathy or judgment' },
+  { label: 'Time Capsule', tag: 'LENS', phrase: 'a time-capsule', note: 'sealed entries that unlock on a future date' },
+  { label: 'Multiplayer', tag: 'LENS', phrase: 'a tiny multiplayer', note: 'real-time shared room with strangers or friends' },
+  { label: 'Heatmap', tag: 'LENS', phrase: 'a live heatmap', note: 'geographic intensity pulses from fresh community pings' },
+  { label: 'Barter', tag: 'LENS', phrase: 'a barter-exchange', note: 'zero-cash swapping of goods, favors, or skills' },
+  { label: 'Betting Pool', tag: 'LENS', phrase: 'a prediction-market', note: 'play-money odds and mundane outcome wagers' },
+  { label: 'Hotline', tag: 'LENS', phrase: 'a hotline', note: 'one-question queue paired with a real human reply' },
+  { label: 'Escape Room', tag: 'LENS', phrase: 'an escape-room', note: 'step-by-step clues, timers, and playful puzzles' },
+  { label: 'Horoscope', tag: 'LENS', phrase: 'a daily-horoscope', note: 'mystical readings and oddly accurate forecasts' },
+  { label: 'Scoreboard', tag: 'LENS', phrase: 'a report-card', note: 'blunt A-to-F grades across three clear metrics' },
+  { label: 'Ritual', tag: 'LENS', phrase: 'a 2-minute ritual', note: 'calm, tactile daily check-in with clear closure' },
+  { label: 'Simulator', tag: 'LENS', phrase: 'a sandbox simulator', note: 'interactive sliders showing immediate ripple effects' },
+  { label: 'Archive', tag: 'LENS', phrase: 'a living archive', note: 'searchable community timeline and preserved artifacts' },
+  { label: 'Bounty Board', tag: 'LENS', phrase: 'a bounty-board', note: 'small local quests claimed on proof of completion' },
+  { label: 'Alibi', tag: 'LENS', phrase: 'an alibi-generator', note: 'tailored scripts, cover stories, and escape routes' },
+  { label: 'Radio Station', tag: 'LENS', phrase: 'a pirate-radio', note: 'ambient live stream, call-ins, and late-night vibes' },
 ];
 
-// REEL 3: Hard Constraint / Curveball Twist
-export const REEL_3_TWISTS = [
-  {
-    label: 'No Accounts',
-    tag: 'TWIST',
-    rule: 'Zero logins or profiles—open the page, act immediately, vanish.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Expires Midnight',
-    tag: 'TWIST',
-    rule: 'Every post wipes clean at midnight so nothing sits stale.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Hyper-Local',
-    tag: 'TWIST',
-    rule: 'Locked strictly to a 10-minute walking radius around you.',
-    tone: 'sharp',
-  },
-  {
-    label: 'With Receipts',
-    tag: 'TWIST',
-    rule: 'No claim can publish without a photo, screenshot, or timestamp.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Under 60s',
-    tag: 'TWIST',
-    rule: 'Hard 60-second timer from landing on the page to getting an outcome.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Tiny Stakes',
-    tag: 'TWIST',
-    rule: 'Backed by $1–$5 micro-stakes so nobody flakes.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Brutally Honest',
-    tag: 'TWIST',
-    rule: 'Polite corporate phrasing is banned—blunt verdicts only.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'Peer-Reviewed',
-    tag: 'TWIST',
-    rule: 'Nothing goes live until three random strangers sign off on it.',
-    tone: 'mixed',
-  },
-  {
-    label: 'Petty',
-    tag: 'TWIST',
-    rule: 'Engineered unapologetically for tiny, low-stakes grievances.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'Voice Only',
-    tag: 'TWIST',
-    rule: 'No typing—just raw 15-second voice notes with instant transcripts.',
-    tone: 'mixed',
-  },
-  {
-    label: 'Offline-First',
-    tag: 'TWIST',
-    rule: 'Works with zero signal and exports a clean printable one-pager.',
-    tone: 'sharp',
-  },
-  {
-    label: 'No Algorithms',
-    tag: 'TWIST',
-    rule: 'Chronological or pure shuffle—zero engagement-bait ranking.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Night Owls',
-    tag: 'TWIST',
-    rule: 'Only unlocks between 10 PM and 5 AM; sleeps all day.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'For Introverts',
-    tag: 'TWIST',
-    rule: 'Zero phone calls, zero face-to-face haggling, zero small talk.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Gamified',
-    tag: 'TWIST',
-    rule: 'Tracks streaks, absurd badges, and neighborhood leaderboards.',
-    tone: 'mixed',
-  },
-  {
-    label: 'Passive-Aggressive',
-    tag: 'TWIST',
-    rule: 'Auto-translates raw rage into impeccably polite printable notes.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'Analog Vibe',
-    tag: 'TWIST',
-    rule: 'Styled like a 1970s municipal stamp form or thermal receipt.',
-    tone: 'mixed',
-  },
-  {
-    label: 'Give-to-Get',
-    tag: 'TWIST',
-    rule: 'You must contribute one fresh report before unlocking the feed.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Zero Budget',
-    tag: 'TWIST',
-    rule: 'Built ruthlessly for $0 solutions and dodging paid subscriptions.',
-    tone: 'sharp',
-  },
-  {
-    label: 'Unhinged Mode',
-    tag: 'TWIST',
-    rule: 'Starts sensible, with an optional chaos slider for terrible advice.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'By Strangers',
-    tag: 'TWIST',
-    rule: 'Pairs you anonymously with one random stranger for a 2-minute task.',
-    tone: 'mixed',
-  },
-  {
-    label: 'Public Citation',
-    tag: 'TWIST',
-    rule: 'Generates a shareable official citation card whenever standards fail.',
-    tone: 'chaotic',
-  },
-  {
-    label: 'Minimalist',
-    tag: 'TWIST',
-    rule: 'One screen, three controls max, zero clutter, loads instantly.',
-    tone: 'sharp',
-  },
-  {
-    label: 'For Ducks',
-    tag: 'TWIST',
-    rule: 'Translates every score into bread-crumb units and duck approval.',
-    tone: 'chaotic',
-  },
+// REEL 3: CONSTRAINT — sharp design-jam constraint or flavor/vibe
+export const REEL_3_CONSTRAINTS = [
+  { label: 'Under 60s', tag: 'CONSTRAINT', phrase: 'finished in under 60 seconds', note: 'hard 1-minute interaction budget' },
+  { label: 'No Login', tag: 'CONSTRAINT', phrase: 'with zero accounts or logins', note: 'works instantly the moment the page opens' },
+  { label: 'Expires Midnight', tag: 'CONSTRAINT', phrase: 'where everything wipes at midnight', note: 'daily clean slate with zero stale clutter' },
+  { label: 'Hyper-Local', tag: 'CONSTRAINT', phrase: 'locked to a 10-minute walk', note: 'strictly neighborhood-scale geography' },
+  { label: 'Zero Budget', tag: 'CONSTRAINT', phrase: 'built strictly for $0 budgets', note: 'free alternatives only, zero upsells' },
+  { label: 'One Button', tag: 'CONSTRAINT', phrase: 'controlled by a single giant button', note: 'radical one-tap simplicity' },
+  { label: 'Offline-First', tag: 'CONSTRAINT', phrase: 'that works completely offline', note: 'zero signal required, printable fallback' },
+  { label: 'Voice Only', tag: 'CONSTRAINT', phrase: 'using only short voice notes', note: 'no typing—raw human voice and tone' },
+  { label: 'With Receipts', tag: 'CONSTRAINT', phrase: 'where every post needs proof', note: 'photo, screenshot, or timestamp required' },
+  { label: 'Anonymous', tag: 'CONSTRAINT', phrase: '100% anonymous by default', note: 'no profiles, no clout chasing' },
+  { label: 'Dead Serious', tag: 'CONSTRAINT', phrase: 'played completely dead-serious', note: 'straight-faced, dignified institutional tone' },
+  { label: 'Cozy', tag: 'CONSTRAINT', phrase: 'with a warm, cozy vibe', note: 'gentle pacing, zero stress or urgency' },
+  { label: 'Brutally Honest', tag: 'CONSTRAINT', phrase: 'with zero polite corporate fluff', note: 'blunt, refreshing candor everywhere' },
+  { label: 'Petty', tag: 'CONSTRAINT', phrase: 'built for gloriously petty stakes', note: 'celebrates tiny everyday grievances' },
+  { label: 'Retro 90s', tag: 'CONSTRAINT', phrase: 'styled like the 1998 web', note: 'classic tables, pixel charm, zero bloat' },
+  { label: 'For Introverts', tag: 'CONSTRAINT', phrase: 'with zero awkward social friction', note: 'no phone calls, no small talk required' },
+  { label: 'Night Only', tag: 'CONSTRAINT', phrase: 'only open between 10 PM and 5 AM', note: 'sleeps all day, alive after hours' },
+  { label: 'No Algorithms', tag: 'CONSTRAINT', phrase: 'with zero algorithmic feeds', note: 'chronological or pure shuffle only' },
+  { label: 'Tiny Stakes', tag: 'CONSTRAINT', phrase: 'backed by $1–$5 micro-stakes', note: 'small skin in the game keeps people honest' },
+  { label: 'Chaotic', tag: 'CONSTRAINT', phrase: 'with an optional chaos knob', note: 'starts useful, can escalate into pure mischief' },
+  { label: 'Analog Vibe', tag: 'CONSTRAINT', phrase: 'styled like a paper receipt or stamp form', note: 'tactile physical stationery aesthetic' },
+  { label: 'Printable', tag: 'CONSTRAINT', phrase: 'designed to be printed on one sheet', note: 'bridges screen to fridge, bulletin board, or pocket' },
+  { label: 'Competitive', tag: 'CONSTRAINT', phrase: 'turned into a friendly leaderboard', note: 'lightweight rankings and streaks' },
+  { label: 'For Ducks', tag: 'CONSTRAINT', phrase: 'secretly rated by local ducks', note: 'unnecessary waterfowl commentary baked in' },
 ];
-
-export function classifyIdea(r1, r2, r3) {
-  let score = 0;
-  if (r1.tone === 'useful') score += 2;
-  else if (r1.tone === 'mixed') score += 1;
-
-  if (r2.tone === 'real') score += 2;
-  else if (r2.tone === 'everyday') score += 1;
-  else score -= 1;
-
-  if (r3.tone === 'sharp') score += 2;
-  else if (r3.tone === 'mixed') score += 1;
-  else score -= 1;
-
-  if (score >= 5) return { label: 'ACTUALLY USEFUL', tier: 'useful' };
-  if (score >= 3) return { label: 'ODDLY VIABLE', tier: 'viable' };
-  if (score >= 1) return { label: 'CHAOTIC GOOD', tier: 'chaotic' };
-  return { label: 'CERTIFIED SLOP', tier: 'slop' };
-}
 
 export function pickRandomFrom(list, excludeLabels = new Set()) {
   const pool = list.filter((item) => !excludeLabels.has(item.label));
@@ -596,30 +105,29 @@ export function pickRandomFrom(list, excludeLabels = new Set()) {
   return source[Math.floor(Math.random() * source.length)];
 }
 
-// Concise, zero-filler synthesis (100% local)
+// Crisp, natural 1-line design-jam framing question (100% local, zero mad-lib collisions)
 export function synthesizeIdea(r1, r2, r3) {
-  const verdict = classifyIdea(r1, r2, r3);
-  const conceptName = r1.titleFmt(r2.label);
-  const pitch = `A ${r1.noun} for ${r2.scope} — ${r1.action}.`;
-  const twist = r3.rule;
-
+  const framing = `Design ${r2.phrase} website for ${r1.phrase} — ${r3.phrase}.`;
   return {
-    verdict,
-    conceptName,
-    comboLine: `${r1.label} — ${r2.label} — ${r3.label}`,
-    pitch,
-    twist,
+    comboLine: `${r1.label} × ${r2.label} × ${r3.label}`,
+    framing,
+    notes: `${r1.note} · ${r2.note} · ${r3.note}`,
   };
 }
 
+// Structured creative brief for pasting straight into an AI coding tool (or whiteboard)
 export function buildAgentPrompt(r1, r2, r3) {
   const idea = synthesizeIdea(r1, r2, r3);
-  return `Build a high-craft interactive web app for "${idea.conceptName}" (${idea.comboLine}).
+  return `Build a cohesive, immediately playable web app from this 3-part design prompt:
 
-Concept: ${idea.pitch}
-Constraint: ${idea.twist}
-Core UI: ${r1.ui}
-Tone: ${idea.verdict.label}
+- Domain: ${r1.label} (${r1.note})
+- Creative Lens: ${r2.label} (${r2.note})
+- Constraint: ${r3.label} (${r3.note})
 
-Seed with 6 realistic sample entries so the main flow works immediately on load.`;
+Prompt: ${idea.framing}
+
+Direction:
+- Interpret the combination cohesively—lean into either its genuine real-world usefulness or its humor, whichever makes the strongest product.
+- Build one sharp, tactile core interaction around the ${r2.label.toLowerCase()} lens while strictly honoring the "${r3.label}" constraint.
+- Seed it with realistic, witty sample data so it is immediately usable with zero setup.`;
 }
