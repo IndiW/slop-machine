@@ -316,7 +316,7 @@ export function renderReelStrip(canvas, reelIndex, slots) {
   ctx.fillRect(14, 0, 4, canvas.height);
   ctx.fillRect(W - 18, 0, 4, canvas.height);
 
-  const colTag = reelIndex === 0 ? 'DOMAIN' : reelIndex === 1 ? 'LENS' : 'CONSTRAINT';
+  const colTag = reelIndex === 0 ? 'CONCEPT' : reelIndex === 1 ? 'WORLD' : 'VIBE';
 
   for (let i = 0; i < numSlots; i++) {
     const item = slots[i];

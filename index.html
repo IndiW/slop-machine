@@ -101,40 +101,31 @@
       <!-- Subtle Toast Notification -->
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      <!-- Full-Screen Minimalist Creative Spark Modal (Reject or Copy Build Prompt) -->
+      <!-- Full-Screen Metaphor Machine Modal (Reject or Copy Build Prompt) -->
       <div
         id="idea-modal"
         class="idea-modal hidden"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="idea-framing"
+        aria-labelledby="idea-headline"
       >
         <div class="modal-inner">
           <div class="modal-meta">
-            <span id="spin-serial" class="spin-serial">PROMPT #001</span>
+            <span id="spin-serial" class="spin-serial">ROLL #001</span>
+            <span class="meta-dot" aria-hidden="true">&middot;</span>
+            <span id="vibe-pill" class="vibe-pill">DEAD SERIOUS</span>
           </div>
 
-          <div class="modal-sparks" aria-label="Rolled creative sparks">
-            <div class="spark-pillar">
-              <span class="spark-label">DOMAIN</span>
-              <span id="word-0" class="spark-word"></span>
-              <span id="note-0" class="spark-note"></span>
-            </div>
-            <span class="spark-times" aria-hidden="true">&times;</span>
-            <div class="spark-pillar">
-              <span class="spark-label">LENS</span>
-              <span id="word-1" class="spark-word"></span>
-              <span id="note-1" class="spark-note"></span>
-            </div>
-            <span class="spark-times" aria-hidden="true">&times;</span>
-            <div class="spark-pillar">
-              <span class="spark-label">CONSTRAINT</span>
-              <span id="word-2" class="spark-word"></span>
-              <span id="note-2" class="spark-note"></span>
-            </div>
-          </div>
+          <h2 id="idea-headline" class="modal-headline"></h2>
+          <p id="idea-pitch" class="modal-pitch"></p>
 
-          <h2 id="idea-framing" class="modal-framing"></h2>
+          <div class="modal-dials" aria-label="Rolled dials">
+            <span id="word-0" class="dial-tag"></span>
+            <span class="dial-sep" aria-hidden="true">&times;</span>
+            <span id="word-1" class="dial-tag"></span>
+            <span class="dial-sep" aria-hidden="true">&times;</span>
+            <span id="word-2" class="dial-tag dial-tag-vibe"></span>
+          </div>
 
           <div class="modal-actions">
             <button id="btn-reject" class="modal-btn modal-btn-reject" type="button">
